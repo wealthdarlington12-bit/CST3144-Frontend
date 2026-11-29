@@ -183,11 +183,33 @@
                     this.cart.splice(this.cart.indexOf(lesson), 1);
                     lesson.spaces++;
                 },
-                checkout() {
-                    alert('Checkout successful!');
-                    this.cart = [];
-                    this.name = '';
-                    this.phone = '';
+                async checkout() {
+                    const order = {
+                        name: this.name,
+                        phone: this.phone,
+                        lessons: this.cart.map(lesson => lesson.subject),
+                        totalPrice: this.totalPrice
+                    };
+                    try {
+                        const response = await fetch('http://localhost:3000/orders', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(order)
+                        });
+                        if (response.ok) {
+                            alert('Order placed successfully!');
+                            this.cart = [];
+                            this.name = '';
+                            this.phone = '';
+                        } else {
+                            alert('Failed to place order. Please try again.');
+                        }
+                    } catch (error) {
+                        console.error('Error placing order:', error);
+                        alert('An error occurred while placing the order. Please try again.');
+                    }
                 }
             }
         });
